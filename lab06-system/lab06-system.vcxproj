@@ -139,10 +139,20 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="CsvWriter.cpp" />
+    <ClCompile Include="Logger.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="RegistrySearcher.cpp" />
+    <ClCompile Include="RegKey.cpp" />
+    <ClCompile Include="TestTreeGenerator.cpp" />
     <ClCompile Include="Utils.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="CsvWriter.h" />
+    <ClInclude Include="Logger.h" />
+    <ClInclude Include="RegistrySearcher.h" />
+    <ClInclude Include="RegKey.h" />
+    <ClInclude Include="TestTreeGenerator.h" />
     <ClInclude Include="Utils.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
