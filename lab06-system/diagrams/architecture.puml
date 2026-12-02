@@ -1,0 +1,52 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam nodesep 55
+skinparam ranksep 65
+
+title Архитектура консольной утилиты lab06-system
+
+package "Утилита lab06-system (C++17, x64, Unicode)" {
+  component "main.cpp\nCLI и валидация области" as Main
+  component "RegistrySearcher\nРекурсивный поиск и таймер" as Searcher
+  component "TestTreeGenerator\nГенератор дерева (SEED=1776)" as Generator
+  component "RegKey (RAII)\nОбёртка над HKEY" as RegKey
+  component "Logger\nЖурнал событий" as Logger
+  component "CsvWriter\nЭкспорт в CSV (UTF-8 BOM)" as Csv
+  component "Utils\nПоиск подстроки, ошибки, время" as Utils
+}
+
+package "Windows API" {
+  component "Registry API\nRegOpenKeyExW, RegEnumKeyExW,\nRegQueryInfoKeyW, RegCreateKeyExW,\nRegCloseKey" as WinReg
+  component "Системные API\nQueryPerformanceCounter,\nFormatMessageW, CharLowerBuffW" as WinSys
+}
+
+package "Внешнее окружение" {
+  database "Реестр Windows\nHKCU\\Software\\OSiSP\\Lab06\\Student_008" as Registry
+  artifact "CSV-отчёт\n(*.csv)" as CsvFile
+  artifact "Файл лога\n(logs/*.log)" as LogFile
+}
+
+Main --> Searcher : поиск
+Main --> Generator : --gen-test-tree
+Main --> Csv : экспорт
+Main ..> Logger
+
+Searcher --> RegKey : KEY_READ
+Searcher ..> Logger
+Searcher ..> Utils
+Searcher --> WinReg : перечисление
+Searcher --> WinSys : QPC
+
+RegKey --> WinReg : Open / Close
+Generator --> WinReg : Create / Close
+
+Logger ..> Utils
+Csv ..> Utils
+Utils --> WinSys : ошибки / регистр
+
+WinReg <-> Registry : ключи
+Csv --> CsvFile : запись
+Logger --> LogFile : запись
+@enduml

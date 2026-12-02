@@ -1,0 +1,44 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam Padding 4
+
+title Алгоритм рекурсивного поиска разделов (RegistrySearcher)
+
+start
+:Вход: rootPath, pattern, maxDepth\nРазбор корня и RegOpenKeyExW(KEY_READ);
+
+if (Корень открыт успешно?) then (нет)
+  :PrintRegError(), лог FAIL;
+  stop
+endif
+
+:Запуск таймера QueryPerformanceCounter;
+
+partition "SearchRecursive(parent, path, depth=0)" {
+  if (depth < maxDepth и RegQueryInfoKeyW OK?) then (да)
+    :Буфер WCHAR[maxLen + 1], i = 0;
+    while (i < subKeys) is (да)
+      :RegEnumKeyExW(parent, i, buf);
+      if (LSTATUS == ERROR_SUCCESS?) then (да)
+        :scannedKeys++, fullPath = path + "\\" + name;
+        if (ContainsNoCase(name, pattern)?) then (да)
+          :Добавить в results, лог MATCH;
+        endif
+        if (depth + 1 < maxDepth?) then (да)
+          :RegOpenKeyExW(child);
+          if (Открыт?) then (да)
+            :SearchRecursive(child, fullPath, depth + 1)\n~RegKey() -> RegCloseKey;
+          endif
+        endif
+      else (нет)
+        :Лог ошибки (MORE_DATA / FAIL);
+      endif
+      :i++;
+    endwhile (нет)
+  endif
+}
+
+:Стоп таймера, ~RegKey() -> RegCloseKey\nЛог SEARCH_DONE, возврат true;
+stop
+@enduml
